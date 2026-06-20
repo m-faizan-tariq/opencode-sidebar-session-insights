@@ -1,6 +1,33 @@
 import type { TuiPluginApi } from "@opencode-ai/plugin/tui"
 import type { Part } from "@opencode-ai/sdk/v2"
 
+export interface SkillSummary {
+  name: string
+  description: string
+  location: string
+}
+
+export async function loadAvailableSkills(api: TuiPluginApi): Promise<SkillSummary[]> {
+  const result = await api.client.app.skills({
+    directory: api.state.path.directory,
+  })
+
+  const entries = result.data ?? []
+  const deduped = new Map<string, SkillSummary>()
+
+  for (const entry of entries) {
+    if (!deduped.has(entry.name)) {
+      deduped.set(entry.name, {
+        name: entry.name,
+        description: entry.description ?? "",
+        location: entry.location ?? "",
+      })
+    }
+  }
+
+  return [...deduped.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 export function extractLoadedSkillName(part: Part): string | undefined {
   if (part.type !== "tool" || part.tool !== "skill") {
     return undefined

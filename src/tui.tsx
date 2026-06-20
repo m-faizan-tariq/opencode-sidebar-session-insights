@@ -6,6 +6,8 @@ import { LoadedSkillsPanel } from "./components/loaded-skills-panel"
 import {
   collectLoadedSkillsForSession,
   extractLoadedSkillName,
+  loadAvailableSkills,
+  type SkillSummary,
 } from "./skill-data"
 
 const SIDEBAR_ORDER = 240
@@ -79,6 +81,7 @@ const tui: TuiPlugin = async (api, options) => {
   const [loadVersion, setLoadVersion] = createSignal(0)
   const [collapsed, setCollapsed] = createSignal(Boolean(api.kv.get(COLLAPSED_KEY, false)))
   const [plugins, setPlugins] = createSignal<ConfigPlugin[]>([])
+  const [skills, setSkills] = createSignal<SkillSummary[]>([])
   const loadedBySession = new Map<string, Set<string>>()
   const childToParent = new Map<string, string>()
   const loadedRefreshTimers = new Set<ReturnType<typeof setTimeout>>()
@@ -156,7 +159,14 @@ const tui: TuiPlugin = async (api, options) => {
     } catch {}
   }
 
+  const refreshSkillsList = async () => {
+    try {
+      setSkills(await loadAvailableSkills(api))
+    } catch {}
+  }
+
   refreshPlugins()
+  refreshSkillsList()
 
   const scheduleSessionOpenRefresh = (sessionID: string) => {
     refreshPlugins()
@@ -332,6 +342,18 @@ ${transcript}`
     }
   }
 
+  const unregisterProjectUpdated = api.event.on("project.updated", () => {
+    refreshSkillsList()
+  })
+
+  const unregisterWorkspaceReady = api.event.on("workspace.ready", () => {
+    refreshSkillsList()
+  })
+
+  const unregisterWorktreeReady = api.event.on("worktree.ready", () => {
+    refreshSkillsList()
+  })
+
   const unregisterMessagePartUpdated = api.event.on("message.part.updated", (event) => {
     const skillName = extractLoadedSkillName(event.properties.part)
     if (skillName) {
@@ -395,6 +417,9 @@ ${transcript}`
     unregisterSessionDeleted()
     unregisterSessionUpdated()
     unregisterSessionStatus()
+    unregisterProjectUpdated()
+    unregisterWorkspaceReady()
+    unregisterWorktreeReady()
   })
 
   api.slots.register({
@@ -413,6 +438,7 @@ ${transcript}`
 
         return (
           <LoadedSkillsPanel
+            skills={skills}
             loadedNames={() => getLoadedSkills(props.session_id)}
             theme={() => api.theme.current}
             collapsed={collapsed}

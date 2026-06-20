@@ -4,6 +4,7 @@ import { For, Show, createMemo, createSignal } from "solid-js"
 import type { Accessor } from "solid-js"
 import type { TuiThemeCurrent } from "@opencode-ai/plugin/tui"
 import { SyntaxStyle, TextAttributes } from "@opentui/core"
+import type { SkillSummary } from "../skill-data"
 
 const ELLIPSIS = "..."
 const ROW_FIXED_WIDTH = 3
@@ -40,6 +41,7 @@ export interface ConfigPlugin {
 }
 
 export interface LoadedSkillsPanelProps {
+  skills: Accessor<SkillSummary[]>
   loadedNames: Accessor<Set<string>>
   theme: Accessor<TuiThemeCurrent>
   collapsed: Accessor<boolean>
@@ -53,17 +55,18 @@ export interface LoadedSkillsPanelProps {
 export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
   const [panelWidth, setPanelWidth] = createSignal(0)
   let panelBox: { width: number } | undefined
-  const sortedSkills = createMemo(() =>
-    [...props.loadedNames()].sort((a, b) => a.localeCompare(b)),
-  )
   const textColor = createMemo(() => props.theme().text)
   const mutedColor = createMemo(() => props.theme().textMuted)
   const loadedColor = createMemo(() => props.theme().success)
+  const unloadedColor = createMemo(() => props.theme().textMuted)
   const syntaxStyle = createMemo(() => buildSyntaxStyle(props.theme()))
-  const count = createMemo(() => props.loadedNames().size)
   const recapText = () => props.recapText()
-  const title = createMemo(() => (props.collapsed() ? "▶ Loaded Skills" : "▼ Loaded Skills"))
-  const headerSummary = createMemo(() => `(${count()} loaded)`)
+  const loadedCount = createMemo(() => {
+    const loaded = props.loadedNames()
+    return props.skills().filter((skill) => loaded.has(skill.name)).length
+  })
+  const title = createMemo(() => (props.collapsed() ? "▶ Skills" : "▼ Skills"))
+  const headerSummary = createMemo(() => `(${loadedCount()} loaded)`)
 
   return (
     <box
@@ -85,23 +88,28 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
 
       <Show when={!props.collapsed()}>
         <Show
-          when={sortedSkills().length > 0}
-          fallback={<text style={{ fg: mutedColor() }}>No skills loaded this session</text>}
+          when={props.skills().length > 0}
+          fallback={<text style={{ fg: mutedColor() }}>No skills available</text>}
         >
-          <For each={sortedSkills()}>
-            {(skillName) => {
+          <For each={props.skills()}>
+            {(skill) => {
+              const loaded = () => props.loadedNames().has(skill.name)
+              const status = () => (loaded() ? "Loaded" : "Unloaded")
               const visibleName = () => {
                 if (panelWidth() <= 0) {
-                  return skillName
+                  return skill.name
                 }
 
-                return truncateLabel(skillName, panelWidth() - ROW_FIXED_WIDTH)
+                return truncateLabel(skill.name, panelWidth() - status().length - ROW_FIXED_WIDTH)
               }
 
               return (
                 <box flexDirection="row" columnGap={1}>
-                  <text style={{ fg: loadedColor() }}>{"•"}</text>
+                  <text style={{ fg: loaded() ? loadedColor() : unloadedColor() }}>
+                    {"•"}
+                  </text>
                   <text style={{ fg: textColor() }}>{visibleName()}</text>
+                  <text style={{ fg: mutedColor() }}>{status()}</text>
                 </box>
               )
             }}
