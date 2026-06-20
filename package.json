@@ -1,5 +1,5 @@
 {
-  "name": "opencode-session-insights",
+  "name": "opencode-sidebar-session-insights",
   "version": "1.0.0",
   "description": "OpenCode TUI sidebar panel: loaded skills tracker, AI session recap, and plugins overview",
   "private": true,

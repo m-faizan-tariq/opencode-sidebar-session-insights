@@ -1,4 +1,4 @@
-# opencode-session-insights
+# OpenCode Sidebar Session Insights
 
 OpenCode TUI sidebar plugin that gives you a real-time view of your current session: loaded skills, AI-generated recap, and installed plugins at a glance.
 
@@ -29,8 +29,8 @@ This is a **TUI plugin** — configure it in `~/.config/opencode/tui.json`.
 ### 1. Clone and build
 
 ```bash
-git clone https://github.com/m-faizan-tariq/opencode-session-insights.git
-cd opencode-session-insights
+git clone https://github.com/m-faizan-tariq/opencode-sidebar-session-insights.git
+cd opencode-sidebar-session-insights
 bun install
 bun run build
 ```
@@ -44,7 +44,7 @@ Add to `~/.config/opencode/tui.json`:
   "$schema": "https://opencode.ai/tui.json",
   "theme": "system",
   "plugin": [
-    "/path/to/opencode-session-insights/dist/tui.js"
+"/path/to/opencode-sidebar-session-insights/dist/tui.js"
   ]
 }
 ```
@@ -60,7 +60,7 @@ To pin a specific model for recap generation, add plugin options in `tui.json`:
 ```json
 {
   "plugin": [
-    ["/path/to/opencode-session-insights/dist/tui.js", {
+    ["/path/to/opencode-sidebar-session-insights/dist/tui.js", {
       "providerID": "openai",
       "modelID": "gpt-4o"
     }]

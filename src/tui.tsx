@@ -9,7 +9,7 @@ import {
 } from "./skill-data"
 
 const SIDEBAR_ORDER = 240
-const COLLAPSED_KEY = "opencode-session-insights.collapsed"
+const COLLAPSED_KEY = "opencode-sidebar-session-insights.collapsed"
 const RECENT_MESSAGES = 10
 const PROMPTS_UNTIL_STALE = 3
 
@@ -147,7 +147,7 @@ const tui: TuiPlugin = async (api, options) => {
         return { name, source: "opencode.json" }
       })
       const forkPlugin = tuiPlugins.find(
-        (p) => p.id === "opencode-session-insights",
+        (p) => p.id === "opencode-sidebar-session-insights",
       )
       if (forkPlugin) {
         list.push({ name: forkPlugin.id, source: "tui.json" })
@@ -429,7 +429,7 @@ ${transcript}`
 }
 
 const plugin: TuiPluginModule & { id: string } = {
-  id: "opencode-session-insights",
+  id: "opencode-sidebar-session-insights",
   tui,
 }
 
