@@ -3,6 +3,7 @@
 import type { TuiPlugin, TuiPluginApi, TuiPluginModule } from "@opencode-ai/plugin/tui"
 import { createSignal } from "solid-js"
 import { LoadedSkillsPanel } from "./components/loaded-skills-panel"
+import { LoadedSkillsDialog } from "./components/loaded-skills-dialog"
 import {
   collectLoadedSkillsForSession,
   extractLoadedSkillName,
@@ -404,6 +405,46 @@ ${transcript}`
     }
   })
 
+  const getActiveSessionID = () => {
+    if (visibleSessionID) return visibleSessionID
+    const currentRoute = api.route.current
+    if ("params" in currentRoute && typeof currentRoute.params?.sessionID === "string") {
+      return currentRoute.params.sessionID
+    }
+  }
+
+  const unregisterCommand = api.command?.register(() => [
+    {
+      title: "Loaded Skills",
+      value: "loaded-skills",
+      description: "Show only skills loaded in the current session",
+      category: "Session Insights",
+      slash: { name: "loaded-skills" },
+      onSelect: (dialog) => {
+        const sessionID = getActiveSessionID()
+        if (!dialog || !sessionID) {
+          api.ui.toast({
+            variant: "warning",
+            title: "Session Insights",
+            message: "Open a session before using /loaded-skills.",
+            duration: 4000,
+          })
+          return
+        }
+
+        scheduleSessionOpenRefresh(sessionID)
+        dialog.setSize("medium")
+        dialog.replace(() => (
+          <LoadedSkillsDialog
+            loadedNames={() => getLoadedSkills(sessionID)}
+            theme={() => api.theme.current}
+            version={loadVersion}
+          />
+        ))
+      },
+    },
+  ])
+
   api.lifecycle.onDispose(() => {
     for (const timer of loadedRefreshTimers) {
       clearTimeout(timer)
@@ -420,6 +461,7 @@ ${transcript}`
     unregisterProjectUpdated()
     unregisterWorkspaceReady()
     unregisterWorktreeReady()
+    unregisterCommand?.()
   })
 
   api.slots.register({

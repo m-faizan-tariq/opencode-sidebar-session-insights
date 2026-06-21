@@ -67,7 +67,6 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
   })
   const title = createMemo(() => (props.collapsed() ? "▶ Skills" : "▼ Skills"))
   const headerSummary = createMemo(() => `(${loadedCount()} loaded)`)
-
   return (
     <box
       flexDirection="column"
@@ -87,6 +86,13 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
       </box>
 
       <Show when={!props.collapsed()}>
+        <box flexDirection="row" columnGap={1}>
+          <text style={{ fg: textColor() }}>
+            <strong>Skills</strong>
+          </text>
+          <text style={{ fg: mutedColor() }}>{` (${props.skills().length})`}</text>
+        </box>
+
         <Show
           when={props.skills().length > 0}
           fallback={<text style={{ fg: mutedColor() }}>No skills available</text>}
@@ -116,6 +122,27 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
           </For>
         </Show>
 
+        <box paddingTop={1} flexDirection="row" columnGap={1}>
+          <text style={{ fg: textColor() }}>
+            <strong>Loaded Skills</strong>
+          </text>
+          <text style={{ fg: mutedColor() }}>{` (${props.loadedNames().size})`}</text>
+        </box>
+
+        <Show
+          when={props.loadedNames().size > 0}
+          fallback={<text style={{ fg: mutedColor() }}>None loaded yet</text>}
+        >
+          <For each={[...props.loadedNames()].sort()}>
+            {(skillName) => (
+              <box flexDirection="row" columnGap={1}>
+                <text style={{ fg: loadedColor() }}>{"•"}</text>
+                <text style={{ fg: textColor() }}>{truncateLabel(skillName, panelWidth() - ROW_FIXED_WIDTH)}</text>
+              </box>
+            )}
+          </For>
+        </Show>
+
         <box paddingTop={1}>
           <text
             fg={textColor()}
@@ -134,7 +161,7 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
           />
         </Show>
 
-        <box paddingTop={1}>
+        <box paddingTop={1} flexDirection="row" columnGap={1}>
           <text style={{ fg: textColor() }}>
             <strong>Plugins</strong>
           </text>
@@ -149,6 +176,10 @@ export function LoadedSkillsPanel(props: LoadedSkillsPanelProps) {
             </box>
           )}
         </For>
+
+        <box paddingTop={1}>
+          <text style={{ fg: mutedColor() }}>{`${props.loadedNames().size} loaded · /loaded-skills`}</text>
+        </box>
       </Show>
     </box>
   )
